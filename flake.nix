@@ -1,36 +1,48 @@
 {
   description = "A basic flake with a shell";
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-  inputs.systems.url = "github:nix-systems/default";
-  inputs.flake-utils = {
-    url = "github:numtide/flake-utils";
-    inputs.systems.follows = "systems";
-  };
-  inputs.home.url = "github:shnarazk/flakes";
+  # inputs.home.url = "github:shnarazk/flakes";
 
   outputs =
     {
-      nixpkgs,
-      flake-utils,
-      home,
-      ...
+      self,
+      nixpkgs
+      # home,
     }:
-    flake-utils.lib.eachDefaultSystem (
-      system:
-      let
-        pkgs = nixpkgs.legacyPackages.${system};
-      in
-      {
-        devShells.default = pkgs.mkShell {
-          packages = [
-            pkgs.elan
-            pkgs.graphviz
-            # home.packages.${system}.nvim4lean
-            pkgs.tinymist
-            pkgs.typst
-            pkgs.uv
-          ];
-        };
-      }
-    );
+    let
+      forAllSystems =
+        f:
+        builtins.listToAttrs (
+          map
+            (system: {
+              name = system;
+              value = f system;
+            })
+            [
+              "x86_64-linux"
+              "aarch64-linux"
+              "aarch64-darwin"
+            ]
+        );
+    in
+    {
+      devShells = forAllSystems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        {
+          default = pkgs.mkShell {
+            packages = [
+              pkgs.elan
+              pkgs.graphviz
+              # home.packages.${system}.nvim4lean
+              pkgs.tinymist
+              pkgs.typst
+              pkgs.uv
+            ];
+          };
+        }
+      );
+    };
 }
