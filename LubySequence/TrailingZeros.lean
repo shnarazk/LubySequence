@@ -53,7 +53,7 @@ public def trailingZeros (n : ℕ) : ℕ := match h : n with
 The number of trailing zeros in 1 is 0.
 -/
 @[simp]
-public theorem trailingZeros1 : trailingZeros 1 = 0 := by simp [trailingZeros]
+public theorem trailingZeros1 : _root_.trailingZeros 1 = 0 := by simp [_root_.trailingZeros]
 
 /--
 Returns the number of consecutive ones at the end of bit representation of Nat `n`.
@@ -67,7 +67,7 @@ def trailing_ones (n : ℕ) : ℕ :=
 /--
 The number of trailing zeros in 2^n equals n.
 -/
-public theorem trailingZeros_prop3 : ∀ n : ℕ, trailingZeros (2 ^ n) = n := by
+public theorem trailingZeros_prop3 : ∀ n : ℕ, _root_.trailingZeros (2 ^ n) = n := by
   intro n
   rw [trailingZeros.eq_def]
   split <;> expose_names
@@ -87,10 +87,10 @@ public theorem trailingZeros_prop3 : ∀ n : ℕ, trailingZeros (2 ^ n) = n := b
 For k < 2^n and k ≠ 0, trailingZeros(k + 2^n) = trailingZeros(k).
 -/
 public theorem trailingZeros_prop7 : ∀ n : ℕ, ∀ k < 2 ^ n,
-    ¬k = 0 → trailingZeros (k + 2 ^ n) = trailingZeros k := by
+    ¬k = 0 → _root_.trailingZeros (k + 2 ^ n) = _root_.trailingZeros k := by
   intro n k
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro k' h1
     rw [trailingZeros.eq_def]
     split
@@ -133,7 +133,7 @@ public theorem trailingZeros_prop7 : ∀ n : ℕ, ∀ k < 2 ^ n,
                 exact eq_size
               simp only [this, n2]
             simp [t1]
-          exact congrArg trailingZeros this
+          exact congrArg _root_.trailingZeros this
 
 /- #eval List.range 6 |>.map (fun n' ↦
     let o := n'
@@ -146,14 +146,14 @@ For k ≤ 2^n, the sum of (trailingZeros(2^n + i + 1) + 1) over i ∈ [0, k-2] e
 the sum of (trailingZeros(i + 1) + 1) over the same range.
 -/
 public theorem trailingZeros_prop8 : ∀ n : ℕ, ∀ k ≤ 2 ^ n,
-    ∑ i ∈ range (k - 1), (trailingZeros (2 ^ n + i + 1) + 1)
-    = ∑ i ∈ range (k - 1), (trailingZeros (      i + 1) + 1) := by
+    ∑ i ∈ range (k - 1), (_root_.trailingZeros (2 ^ n + i + 1) + 1)
+    = ∑ i ∈ range (k - 1), (_root_.trailingZeros (      i + 1) + 1) := by
   intro n k hk
-  let f1 := (fun i ↦ if h : i < 2 ^ n then trailingZeros (i + 2 ^ n) else 0)
+  let f1 := (fun i ↦ if h : i < 2 ^ n then _root_.trailingZeros (i + 2 ^ n) else 0)
   have f1_def : f1 = value_of% f1 := rfl
   have f1eq : f1 = (fun i ↦
       if h : i < 2 ^ n
-      then if h' : i == 0 then trailingZeros (2 ^ n) else trailingZeros i
+      then if h' : i == 0 then _root_.trailingZeros (2 ^ n) else _root_.trailingZeros i
       else 0) := by
     simp [f1_def]
     ext x
@@ -163,7 +163,7 @@ public theorem trailingZeros_prop8 : ∀ n : ℕ, ∀ k ≤ 2 ^ n,
       · exact trailingZeros_prop7 n x h h_1
     · simp at h ; exact rfl
   have t1 :
-     (∑ x ∈ range (k - 1), (trailingZeros (2 ^ n + x + 1) + 1)) =
+     (∑ x ∈ range (k - 1), (_root_.trailingZeros (2 ^ n + x + 1) + 1)) =
      (∑ x ∈ range (k - 1), (f1             (        x + 1) + 1)) := by
     simp [f1_def]
     refine sum_congr rfl ?_
@@ -177,14 +177,14 @@ public theorem trailingZeros_prop8 : ∀ n : ℕ, ∀ k ≤ 2 ^ n,
         exact absurd t1 h
   simp [t1]
   clear t1
-  let f2 := (fun i ↦ if h : (i + 1) < 2 ^ n then trailingZeros ((i + 1) + 2 ^ n) else 0)
+  let f2 := (fun i ↦ if h : (i + 1) < 2 ^ n then _root_.trailingZeros ((i + 1) + 2 ^ n) else 0)
   have f2_def : f2 = value_of% f2 := rfl
   have t2 :
       (∑ i ∈ range (k - 1), (f1 (i + 1) + 1)) =
       (∑ i ∈ range (k - 1), (f2  i      + 1)) := by
     exact rfl
   simp [t2]
-  let f3 := (fun i ↦ if h : i +1 < 2 ^ n then trailingZeros (i + 1) else 0)
+  let f3 := (fun i ↦ if h : i +1 < 2 ^ n then _root_.trailingZeros (i + 1) else 0)
   have f3_def : f3 = value_of% f3 := rfl
   have f2eqf3 : f2 = f3 := by
     simp [f2_def, f3_def]
@@ -194,7 +194,7 @@ public theorem trailingZeros_prop8 : ∀ n : ℕ, ∀ k ≤ 2 ^ n,
     · exact rfl
   simp [f2eqf3]
   have t3 :
-     (∑ i ∈ range (k - 1), (trailingZeros (i + 1) + 1)) =
+     (∑ i ∈ range (k - 1), (_root_.trailingZeros (i + 1) + 1)) =
      (∑ i ∈ range (k - 1), (f3              i + 1)) := by
     simp [f3_def]
     refine sum_congr rfl ?_
@@ -213,7 +213,7 @@ the sum of `(trailingZeros (i + 1) + 1)` over the same range.
 This is a strict version of `trailingZeros_prop8` using strict inequality.
 -/
 public theorem trailingZeros_prop9 : ∀ n : ℕ, ∀ k < 2 ^ n,
-    ∑ i ∈ range k, (trailingZeros (2 ^ n + i + 1) + 1) = ∑ i ∈ range k, (trailingZeros (i + 1) + 1) := by
+    ∑ i ∈ range k, (_root_.trailingZeros (2 ^ n + i + 1) + 1) = ∑ i ∈ range k, (_root_.trailingZeros (i + 1) + 1) := by
   intro n k' k_lt_pow2
   let k := k' + 1
   have k_def : k = value_of% k := rfl
@@ -227,21 +227,21 @@ public theorem trailingZeros_prop9 : ∀ n : ℕ, ∀ k < 2 ^ n,
 
 -- The following was proved by Aristotle:
 public theorem sum_of_trailingZeros_prop :
-    ∀ n : ℕ, n = (2 : ℕ) ^ (n.size - 1) → ∑ i ∈ range n, (trailingZeros (i + 1) + 1) = (2 : ℕ) * n - 1 := by
+    ∀ n : ℕ, n = (2 : ℕ) ^ (n.size - 1) → ∑ i ∈ range n, (_root_.trailingZeros (i + 1) + 1) = (2 : ℕ) * n - 1 := by
   intro n hn
-  have h_sum_powers_of_two : ∀ k : ℕ, ∑ i ∈ Finset.range (2 ^ k), (trailingZeros (i + 1) + 1) = 2 * 2 ^ k - 1 := by
+  have h_sum_powers_of_two : ∀ k : ℕ, ∑ i ∈ Finset.range (2 ^ k), (_root_.trailingZeros (i + 1) + 1) = 2 * 2 ^ k - 1 := by
     -- We proceed by induction on $k$.
     intro k
     induction' k with k ih;
     · simp
     · rw [ Nat.pow_succ' ];
       -- We can split the sum into two parts: the sum over the first half and the sum over the second half.
-      have h_split : ∑ i ∈ Finset.range (2 * 2 ^ k), (trailingZeros (i + 1) + 1) = (∑ i ∈ Finset.range (2 ^ k), (trailingZeros (i + 1) + 1)) + (∑ i ∈ Finset.range (2 ^ k), (trailingZeros (2 ^ k + i + 1) + 1)) := by
+      have h_split : ∑ i ∈ Finset.range (2 * 2 ^ k), (_root_.trailingZeros (i + 1) + 1) = (∑ i ∈ Finset.range (2 ^ k), (_root_.trailingZeros (i + 1) + 1)) + (∑ i ∈ Finset.range (2 ^ k), (_root_.trailingZeros (2 ^ k + i + 1) + 1)) := by
         rw [Nat.two_mul]
-        exact sum_range_add (fun x ↦ trailingZeros (x + 1) + 1) (2 ^ k) (2 ^ k)
+        exact sum_range_add (fun x ↦ _root_.trailingZeros (x + 1) + 1) (2 ^ k) (2 ^ k)
       -- By the properties of trailing zeros, we can simplify the second sum.
-      have h_simplify : ∑ i ∈ Finset.range (2 ^ k), (trailingZeros (2 ^ k + i + 1) + 1) = ∑ i ∈ Finset.range (2 ^ k), (trailingZeros (i + 1) + 1) + 1 := by
-        have h_simplify : ∀ i ∈ Finset.range (2 ^ k), trailingZeros (2 ^ k + i + 1) = trailingZeros (i + 1) + (if i + 1 = 2 ^ k then 1 else 0) := by
+      have h_simplify : ∑ i ∈ Finset.range (2 ^ k), (_root_.trailingZeros (2 ^ k + i + 1) + 1) = ∑ i ∈ Finset.range (2 ^ k), (_root_.trailingZeros (i + 1) + 1) + 1 := by
+        have h_simplify : ∀ i ∈ Finset.range (2 ^ k), _root_.trailingZeros (2 ^ k + i + 1) = _root_.trailingZeros (i + 1) + (if i + 1 = 2 ^ k then 1 else 0) := by
           intro i hi; split_ifs <;> simp_all +singlePass [ add_comm, add_left_comm ] ;
           · rw [ show i + ( 1 + 2 ^ k ) = 2 ^ k + 2 ^ k by linarith ]
             simp +arith +decide [ *, trailingZeros_prop3 ]
