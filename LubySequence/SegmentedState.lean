@@ -103,13 +103,13 @@ theorem ofNat_index_eq (t : ℕ) (ht : t ≥ 1) :
 
 /-- `Segment.ofNat t` for `t ≥ 1` has `.length = trailingZeros t + 1`. -/
 theorem ofNat_length_eq (t : ℕ) (ht : t ≥ 1) :
-    (Segment.ofNat t).length = trailingZeros t + 1 := by
+    (Segment.ofNat t).length = Nat.trailingZeros t + 1 := by
   simp only [Segment.length]
   rw [ofNat_index_eq t ht]
 
 /-- The start of segment `t+1` equals start of segment `t` plus length of segment `t`. -/
 theorem segmentStarts_succ (t : ℕ) (ht : t ≥ 1) :
-    segmentStarts (t + 1) = segmentStarts t + (trailingZeros t + 1) := by
+    segmentStarts (t + 1) = segmentStarts t + (Nat.trailingZeros t + 1) := by
   simp only [segmentStarts]
   obtain ⟨k, rfl⟩ : ∃ k, t = k + 1 := ⟨t - 1, by omega⟩
   simp only [show k + 1 + 1 - 1 = k + 1 from by omega, show k + 1 - 1 = k from by omega]
@@ -134,7 +134,7 @@ theorem segmentCovering_start (n : ℕ) :
 
 /-- The length of the covering segment of n. -/
 theorem segmentCovering_length (n : ℕ) :
-    (Segment.segmentCovering n).length = trailingZeros (segmentIdCovering n) + 1 := by
+    (Segment.segmentCovering n).length = Nat.trailingZeros (segmentIdCovering n) + 1 := by
   rw [segmentCovering_eq]
   exact ofNat_length_eq _ (segmentIdCovering_ge_one n)
 
@@ -201,9 +201,9 @@ public theorem segmented_state_prop1 (n : ℕ) : ofNat (n + 1) = (ofNat n).next 
   have h_succ_gt : segmentStarts (k + 1) > n := segmentStarts_covering_succ_gt n
   -- Segment covering n
   have h_cov_start : (Segment.segmentCovering n).start = segmentStarts k := segmentCovering_start n
-  have h_cov_length : (Segment.segmentCovering n).length = trailingZeros k + 1 := segmentCovering_length n
+  have h_cov_length : (Segment.segmentCovering n).length = Nat.trailingZeros k + 1 := segmentCovering_length n
   -- segmentStarts (k + 1) = segmentStarts k + (trailingZeros k + 1)
-  have h_starts_succ : segmentStarts (k + 1) = segmentStarts k + (trailingZeros k + 1) :=
+  have h_starts_succ : segmentStarts (k + 1) = segmentStarts k + (Nat.trailingZeros k + 1) :=
     segmentStarts_succ k hk_ge1
   -- boundary: segmentStarts (k + 1) = start + length
   have h_boundary : segmentStarts (k + 1) = (Segment.segmentCovering n).start + (Segment.segmentCovering n).length := by

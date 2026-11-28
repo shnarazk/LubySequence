@@ -80,7 +80,7 @@ The length of a segment, computed as the number of trailing zeros in its index p
 This corresponds to how many elements in the Luby sequence belong to this segment.
 -/
 @[expose]
-public def length (s : Segment) : ℕ := trailingZeros s.index + 1
+public def length (s : Segment) : ℕ := Nat.trailingZeros s.index + 1
 
 /--
 The sum of a segment's start position and its length.
@@ -147,7 +147,7 @@ The segment has index `n + 1` and its start position is the sum of all
 previous segment lengths, where each length is `trailingZeros (i + 1) + 1`.
 -/
 public theorem unfold_segment : ∀ t : ℕ,
-    one + t = { index := t + 1, start := ∑ i ∈ range t, (trailingZeros (i + 1) + 1) } := by
+    one + t = { index := t + 1, start := ∑ i ∈ range t, (Nat.trailingZeros (i + 1) + 1) } := by
   intro t
   simp only [←next_as_add] at *
   induction t with
@@ -155,9 +155,9 @@ public theorem unfold_segment : ∀ t : ℕ,
   | succ t ih =>
     rw [next]
     simp only [ih, nextStart, length]
-    have : ∑ i ∈ range t, (trailingZeros (i + 1) + 1) + (trailingZeros (t + 1) + 1) =
-        ∑ i ∈ range (t + 1), (trailingZeros (i + 1) + 1) := by
-      exact Eq.symm (sum_range_succ (fun x ↦ trailingZeros (x + 1) + 1) t)
+    have : ∑ i ∈ range t, (Nat.trailingZeros (i + 1) + 1) + (Nat.trailingZeros (t + 1) + 1) =
+        ∑ i ∈ range (t + 1), (Nat.trailingZeros (i + 1) + 1) := by
+      exact Eq.symm (sum_range_succ (fun x ↦ Nat.trailingZeros (x + 1) + 1) t)
     simp [this]
 
 /- #eval List.range 20
@@ -168,7 +168,7 @@ public theorem unfold_segment : ∀ t : ℕ,
 The start position of the segment after `n` steps from zero is the sum of
 the lengths of all previous segments (each length is `trailingZeros (i + 1) + 1`).
 -/
-public theorem unfold_segment_start : ∀ t : ℕ, (one + t).start = ∑ i ∈ range t, (trailingZeros (i + 1) + 1) := by
+public theorem unfold_segment_start : ∀ t : ℕ, (one + t).start = ∑ i ∈ range t, (Nat.trailingZeros (i + 1) + 1) := by
   intro t
   simp only [unfold_segment]
 
@@ -178,18 +178,18 @@ Returns the cumulative sum of lengths of the 1 to `t`-th segments.
 It is an (zero-based) index, not a (one-based) segment index.
 -/
 @[expose]
-public def segmentStarts (t : ℕ) : ℕ := ∑ i ∈ range (t - 1), (trailingZeros (i + 1) + 1)
+public def segmentStarts (t : ℕ) : ℕ := ∑ i ∈ range (t - 1), (Nat.trailingZeros (i + 1) + 1)
 
 -- Examples showing segmentStarts computation
 -- example : segmentStarts 0 = 0 -- 0 is not a valid segment index
 example : segmentStarts 1 = 0 := by simp [segmentStarts]
 example : segmentStarts 2 = 1 := by simp [segmentStarts]
 example : segmentStarts 3 = 3 := by
-  simp [segmentStarts, range, trailingZeros]
+  simp [segmentStarts, range, Nat.trailingZeros]
   exact
     Nat.add_succ 2
       (if 1 = 2 ^ (Nat.size 1 - 1) then Nat.size 1 - 1
-      else trailingZeros (1 - 2 ^ (Nat.size 1 - 1)))
+      else Nat.trailingZeros (1 - 2 ^ (Nat.size 1 - 1)))
 
 /--
 The `segmentStarts` function is monotonic: if `a ≤ b`, then `segmentStarts a ≤ segmentStarts b`.
@@ -214,10 +214,10 @@ Strict lower bound for `segmentStarts`: for any `s`, `segmentStarts (s + 2) > s`
 public theorem segmentStarts_gt_self : ∀ t : ℕ, segmentStarts (t + 2) > t := by
   intro n
   simp [segmentStarts]
-  have : ∑ i ∈ range (n + 1), 1 ≤ ∑ i ∈ range (n + 1), (trailingZeros (i + 1) + 1) := by
+  have : ∑ i ∈ range (n + 1), 1 ≤ ∑ i ∈ range (n + 1), (Nat.trailingZeros (i + 1) + 1) := by
     refine sum_le_sum ?_
     · intro i ih
-      exact Nat.le_add_left 1 (trailingZeros (i + 1))
+      exact Nat.le_add_left 1 (Nat.trailingZeros (i + 1))
   have aux (n : ℕ) : ∑ i ∈ range n, 1 = n := sum_range_induction (fun k ↦ 1) id rfl n fun k ↦ congrFun rfl
   exact le_of_eq_of_le (id (Eq.symm (aux (n + 1)))) this
 
@@ -248,10 +248,10 @@ public theorem segmentStarts_is_increasing' : ∀ {a b : ℕ}, a > 0 → a < b �
   have : a + d - 1 = a - 1 + d := Nat.sub_add_comm a_ge_1
   simp [this]
   simp [sum_range_add]
-  replace : ∑ x ∈ range d, 1 ≤ ∑ x ∈ range d, (trailingZeros (a - 1 + x + 1) + 1) := by
+  replace : ∑ x ∈ range d, 1 ≤ ∑ x ∈ range d, (Nat.trailingZeros (a - 1 + x + 1) + 1) := by
     refine sum_le_sum ?_
     · intro i i_def
-      exact Nat.le_add_left 1 (trailingZeros (a - 1 + i + 1))
+      exact Nat.le_add_left 1 (Nat.trailingZeros (a - 1 + i + 1))
   have aux : ∑ x ∈ range d, 1 = 1 * d := sum_range_induction (fun k ↦ 1) (HMul.hMul 1) rfl d fun k ↦ congrFun rfl
   simp [aux] at this
   replace aux : 0 < d := d_ge_1
@@ -341,7 +341,7 @@ monotonicity of `segmentStarts`.
 public theorem segmentIdOver_at_envelope (n : ℕ) : segmentIdOver (2 ^ (n + 1) - 2) = 2 ^ n + 1 := by
   have hpow : (2 : ℕ) ^ n = 2 ^ ((2 ^ n).size - 1) := by
     rw [size_of_pow2_eq_self_add_one]; simp
-  have hsum : ∑ i ∈ range (2 ^ n), (trailingZeros (i + 1) + 1) = 2 ^ (n + 1) - 1 := by
+  have hsum : ∑ i ∈ range (2 ^ n), (Nat.trailingZeros (i + 1) + 1) = 2 ^ (n + 1) - 1 := by
     simpa [pow_succ, mul_comm] using (sum_of_trailingZeros_prop (2 ^ n) hpow)
   have hstart : segmentStarts (2 ^ n + 1) = 2 ^ (n + 1) - 1 := by
     simp [segmentStarts, hsum]
