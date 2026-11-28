@@ -27,25 +27,25 @@ open Finset Nat
 
 attribute [local simp] binaryRec
 
-/--
-Returns the number of zeros at the end of bit representation of Nat `n`.
-Note: `trailingZeros 0 = 0`
-It differs from the Rust implementation which returns 64 if n = 0_u64.
--/
-@[expose]
-public def trailingZeros (n : ℕ) : ℕ := match h : n with
-  | 0      => n
-  | n' + 1 =>
-    if n = 2 ^ (n.size - 1)
-    then n.size - 1
-    else
-      have decreasing : n - 2 ^ (n.size - 1) < n := by
-        expose_names
-        have n1 : n > 0 := by exact Nat.lt_of_sub_eq_succ h
-        have t1 : 0 < 2 ^ (n.size - 1) := by exact Nat.two_pow_pos (n.size - 1)
-        exact sub_lt n1 t1
-      trailingZeros (n - 2 ^ (n.size - 1))
-  -- | _ => if n < 2 then 0 else if n % 2 = 0 then 1 + trailingZeros (n / 2) else 0
+-- /--
+-- Returns the number of zeros at the end of bit representation of Nat `n`.
+-- Note: `trailingZeros 0 = 0`
+-- It differs from the Rust implementation which returns 64 if n = 0_u64.
+-- -/
+-- @[expose]
+-- public def trailingZeros (n : ℕ) : ℕ := match h : n with
+--   | 0      => n
+--   | n' + 1 =>
+--     if n = 2 ^ (n.size - 1)
+--     then n.size - 1
+--     else
+--       have decreasing : n - 2 ^ (n.size - 1) < n := by
+--         expose_names
+--         have n1 : n > 0 := by exact Nat.lt_of_sub_eq_succ h
+--         have t1 : 0 < 2 ^ (n.size - 1) := by exact Nat.two_pow_pos (n.size - 1)
+--         exact sub_lt n1 t1
+--       trailingZeros (n - 2 ^ (n.size - 1))
+--   -- | _ => if n < 2 then 0 else if n % 2 = 0 then 1 + trailingZeros (n / 2) else 0
 
 -- #eval List.range 9 |>.map (fun n ↦ (n, trailingZeros n))
 
@@ -53,7 +53,7 @@ public def trailingZeros (n : ℕ) : ℕ := match h : n with
 The number of trailing zeros in 1 is 0.
 -/
 @[simp]
-public theorem trailingZeros1 : _root_.trailingZeros 1 = 0 := by simp [_root_.trailingZeros]
+public theorem trailingZeros1 : trailingZeros 1 = 0 := trailingZeros_eq_zero_of_mod_eq (by grind)
 
 /--
 Returns the number of consecutive ones at the end of bit representation of Nat `n`.
@@ -67,21 +67,17 @@ def trailing_ones (n : ℕ) : ℕ :=
 /--
 The number of trailing zeros in 2^n equals n.
 -/
-public theorem trailingZeros_prop3 : ∀ n : ℕ, _root_.trailingZeros (2 ^ n) = n := by
+public theorem trailingZeros_prop3 : ∀ n : ℕ, trailingZeros (2 ^ n) = n := by
   intro n
-  rw [trailingZeros.eq_def]
-  split <;> expose_names
-  · have : ¬2 ^ n = 0 := by exact NeZero.ne (2 ^ n)
-    exact absurd heq this
-  · split <;> expose_names
-    · rw [h]
-      have t1 : (2 ^ ((2 ^ n).size - 1)).size = (2 ^ n).size - 1 + 1 := by
-        exact size_of_pow2_eq_self_add_one ((2 ^ n).size - 1)
-      simp [t1]
-      have t2 : (2 ^ n).size = n + 1 := by exact size_of_pow2_eq_self_add_one n
-      exact Eq.symm (Nat.eq_sub_of_add_eq (id (Eq.symm t2)))
-    · have t1 : (2 ^ n).size = n + 1 := by exact size_of_pow2_eq_self_add_one n
-      simp [t1] at h
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    simp [pow_succ]
+    by_cases n_eq_0 : n = 0
+    · subst n_eq_0 ; simp [trailingZeros_def]
+    · have : 2 ^ n ≠ 0 := by grind
+      rw [mul_comm, Nat.trailingZeros_two_mul this]
+      grind
 
 /--
 For k < 2^n and k ≠ 0, trailingZeros(k + 2^n) = trailingZeros(k).
