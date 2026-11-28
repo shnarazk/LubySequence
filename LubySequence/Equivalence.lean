@@ -47,12 +47,12 @@ theorem segmentStarts_shift (a : ℕ) (m : ℕ) (hm1 : 1 ≤ m) (hm2 : m ≤ 2 ^
   -- First part: ∑ i ∈ range (2^a), (trailingZeros (i+1)+1) = 2^(a+1) - 1
   have h_pow : (2 : ℕ) ^ a = 2 ^ ((2 ^ a).size - 1) := by
     rw [size_of_pow2_eq_self_add_one]; simp
-  have h_first : ∑ i ∈ Finset.range (2 ^ a), (_root_.trailingZeros (i + 1) + 1) = 2 ^ (a + 1) - 1 := by
+  have h_first : ∑ i ∈ Finset.range (2 ^ a), (trailingZeros (i + 1) + 1) = 2 ^ (a + 1) - 1 := by
     rw [sum_of_trailingZeros_prop (2 ^ a) h_pow, pow_succ, mul_comm]
   -- Second part: shifted trailingZeros sums equal unshifted ones
   have h_m_lt : m - 1 < 2 ^ a := by omega
-  have h_second : ∑ i ∈ Finset.range (m - 1), (_root_.trailingZeros (2 ^ a + i + 1) + 1) =
-      ∑ i ∈ Finset.range (m - 1), (_root_.trailingZeros (i + 1) + 1) := by
+  have h_second : ∑ i ∈ Finset.range (m - 1), (trailingZeros (2 ^ a + i + 1) + 1) =
+      ∑ i ∈ Finset.range (m - 1), (trailingZeros (i + 1) + 1) := by
     exact trailingZeros_prop9 a (m - 1) h_m_lt
   rw [h_first, h_second]
 
@@ -183,7 +183,7 @@ theorem lubyViaSegment_at_envelope (n : ℕ) (h : Luby.isEnvelope n = true) :
   have h_double : 2 * 2 ^ (j - 1) = 2 ^ j := by
     conv_rhs => rw [show j = (j - 1) + 1 from by omega]
     exact (pow_succ' 2 (j - 1)).symm
-  have hsum_full : ∑ i ∈ range (2 ^ (j - 1)), (_root_.trailingZeros (i + 1) + 1) = 2 ^ j - 1 := by
+  have hsum_full : ∑ i ∈ range (2 ^ (j - 1)), (trailingZeros (i + 1) + 1) = 2 ^ j - 1 := by
     have := sum_of_trailingZeros_prop (2 ^ (j - 1)) h_pow_eq
     rwa [h_double] at this
   -- Step 5: Split off the last term: full_sum = partial_sum + trailingZeros(2^(j-1)) + 1
@@ -194,7 +194,7 @@ theorem lubyViaSegment_at_envelope (n : ℕ) (h : Luby.isEnvelope n = true) :
   have h_restore : 2 ^ (j - 1) - 1 + 1 = 2 ^ (j - 1) := by omega
   rw [h_restore] at hsum_full
   -- trailingZeros(2^(j-1)) = j - 1
-  have h_tz : _root_.trailingZeros (2 ^ (j - 1)) = j - 1 := trailingZeros_prop3 (j - 1)
+  have h_tz : trailingZeros (2 ^ (j - 1)) = j - 1 := trailingZeros_prop3 (j - 1)
   rw [h_tz] at hsum_full
   -- hsum_full: partial_sum + (j - 1 + 1) = 2^j - 1, so partial_sum = 2^j - 1 - j
   rw [hn_eq]
