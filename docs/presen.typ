@@ -1,6 +1,6 @@
-#import "@preview/cetz:0.5.1" as cetz: canvas, draw, tree
-#import "@preview/fletcher:0.5.8" as fletcher: diagram, node, edge
-#import "@preview/touying:0.7.3": *
+#import "@preview/cetz:0.5.3" as cetz: canvas, draw, tree
+#import "@preview/fletcher:0.6.0" as fletcher: diagram, node, edge
+#import "@preview/touying:0.8.1": *
 #import themes.simple: *
 #import "@preview/pinit:0.2.2": *
 #set par(justify: true)

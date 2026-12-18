@@ -1,5 +1,5 @@
-#import "@preview/cetz:0.5.1": canvas, draw, tree
-#import "@preview/fletcher:0.5.8" as fletcher: diagram, node, edge
+#import "@preview/cetz:0.5.3": canvas, draw, tree
+#import "@preview/fletcher:0.6.0" as fletcher: diagram, node, edge
 
 #let title = [An Online Algorithm for Luby Sequence]
 
