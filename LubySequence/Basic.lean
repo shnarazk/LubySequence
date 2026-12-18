@@ -24,7 +24,7 @@ import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
 
 /-!
-  The Luby sequence is a sequence of natural numbers defined recursively.
+The Luby sequence is a sequence of natural numbers defined recursively.
   It is used in randomized algorithms and has applications in computer science.
   The sequence is defined as follows:
 ```
@@ -56,23 +56,19 @@ This returns the envelope + 1 (zero-based indexed).
 public def S₂ (n : ℕ) := 2 ^ (n.succ.size - 1)
 -- #eval List.range 24 |>.map S₂
 
-/--
-Monotonicity of powers of 2: if `a ≤ b`, then `2 ^ a ≤ 2 ^ b`.
--/
+/-- Monotonicity of powers of 2: if `a ≤ b`, then `2 ^ a ≤ 2 ^ b`. -/
 public theorem pow2_le_pow2 (a b : ℕ) : a ≤ b → 2 ^ a ≤ 2 ^ b := by
   exact Nat.pow_le_pow_right (by grind : 2 > 0)
 
-/--
-For positive k, S₂ k is at least 2.
--/
+/-- For positive k, S₂ k is at least 2. -/
 public theorem S₂_ge_two (k : ℕ) (h : k > 0) : S₂ k ≥ 2 := by
   simp [S₂]
-  rw [(by rfl : 2 = 2 ^1)]
+  rw [(by rfl : 2 = 2 ^ 1)]
   apply pow2_le_pow2
   apply Nat.le_sub_of_add_le
   simp
   have : 2 ≤ (k + 1).size := by
-    obtain h1|h2 : k = 1 ∨ k > 1 := by exact LE.le.eq_or_lt' h
+    obtain h1 | h2 : k = 1 ∨ k > 1 := by exact LE.le.eq_or_lt' h
     · simp [h1, Nat.size, Nat.binaryRec]
     · have h1 : 1 = (1 : Nat).size := by exact Eq.symm Nat.size_one
       have h2 : 2 ≤ (2 : Nat).size := by simp [Nat.size, Nat.binaryRec]
@@ -115,7 +111,7 @@ short and long runs.
 public def luby (n : ℕ) : ℕ := if isEnvelope n then S₂ n else luby (n + 1 - S₂ n)
 termination_by n
 decreasing_by
-  obtain z|k := n
+  obtain z | k := n
   · expose_names
     simp [isEnvelope] at h
     simp at *
@@ -149,7 +145,8 @@ beginning after subtracting the current envelope value `S₂ n`.
 Returns `true` if `n` is either 0, 1, or maps to a segment beginning after folding.
 -/
 @[expose]
-public def isSegmentBeg (n : ℕ) : Bool := match h : n with
+public def isSegmentBeg (n : ℕ) : Bool :=
+  match h : n with
   | 0 => true
   | 1 => true
   | m + 1 + 1 => if isEnvelope n then false else isSegmentBeg (n + 1 - S₂ n)
@@ -161,7 +158,7 @@ decreasing_by
     have t1 : n = m + 2 := by exact h
     have t2 : 0 ≤ m := by exact Nat.zero_le m
     have t2' : 2 ≤ m + 2 := by exact Nat.le_add_of_sub_le t2
-    simp [←t1] at t2'
+    simp [← t1] at t2'
     have goal : 1 < S₂ n := by
       simp [S₂]
       have s1 : (2 + 1).size ≤ (n + 1).size := by
@@ -182,7 +179,7 @@ decreasing_by
         exact Nat.le_add_left 1 n
       exact this (n + 1) n (2 ^ ((n + 1).size - 1)) c goal1
     exact goal2
-  simp only [←h]
+  simp only [← h]
   exact decreasing
 
 -- #eval! isSegmentBeg 7 -- false

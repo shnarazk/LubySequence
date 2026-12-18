@@ -38,21 +38,21 @@ Shift identity for segmentStarts: adding `2^a` to the segment index shifts
 the start position by `2^(a+1) - 1`.
 This captures the self-similar structure of the Luby sequence segments.
 -/
-theorem segmentStarts_shift (a : ℕ) (m : ℕ) (hm1 : 1 ≤ m) (hm2 : m ≤ 2 ^ a) :
-    segmentStarts (2 ^ a + m) = (2 ^ (a + 1) - 1) + segmentStarts m := by
+theorem segmentStarts_shift (a : ℕ) (m : ℕ) (hm1 : 1 ≤ m) (hm2 : m ≤ 2 ^ a)
+    : segmentStarts (2 ^ a + m) = (2 ^ (a + 1) - 1) + segmentStarts m := by
   simp only [segmentStarts]
   -- Rewrite 2^a + m - 1 = 2^a + (m - 1) since m ≥ 1
   have h_sub : 2 ^ a + m - 1 = 2 ^ a + (m - 1) := by omega
   rw [h_sub, Finset.sum_range_add]
   -- First part: ∑ i ∈ range (2^a), (trailingZeros (i+1)+1) = 2^(a+1) - 1
-  have h_pow : (2 : ℕ) ^ a = 2 ^ ((2 ^ a).size - 1) := by
-    rw [size_of_pow2_eq_self_add_one]; simp
+  have h_pow : (2 : ℕ) ^ a = 2 ^ ((2 ^ a).size - 1) := by rw [size_of_pow2_eq_self_add_one]; simp
   have h_first : ∑ i ∈ Finset.range (2 ^ a), (trailingZeros (i + 1) + 1) = 2 ^ (a + 1) - 1 := by
     rw [sum_of_trailingZeros_prop (2 ^ a) h_pow, pow_succ, mul_comm]
   -- Second part: shifted trailingZeros sums equal unshifted ones
   have h_m_lt : m - 1 < 2 ^ a := by omega
-  have h_second : ∑ i ∈ Finset.range (m - 1), (trailingZeros (2 ^ a + i + 1) + 1) =
-      ∑ i ∈ Finset.range (m - 1), (trailingZeros (i + 1) + 1) := by
+  have h_second
+      : ∑ i ∈ Finset.range (m - 1), (trailingZeros (2 ^ a + i + 1) + 1)
+        = ∑ i ∈ Finset.range (m - 1), (trailingZeros (i + 1) + 1) := by
     exact trailingZeros_prop9 a (m - 1) h_m_lt
   rw [h_first, h_second]
 
@@ -67,18 +67,16 @@ theorem segmentIdCovering_pos' (m : ℕ) : segmentIdCovering m ≥ 1 :=
   Nat.one_le_of_lt (Segment.segmentIdCovering_pos m)
 
 /-- Local: `S₂ n ≥ 2` for `n > 0`. -/
-theorem S₂_ge_two' (n : ℕ) (hn : n > 0) : Luby.S₂ n ≥ 2 := by
-  exact Luby.S₂_ge_two n hn
+theorem S₂_ge_two' (n : ℕ) (hn : n > 0) : Luby.S₂ n ≥ 2 := by exact Luby.S₂_ge_two n hn
 
 /-- Local: from `isEnvelope n`, derive `S₂ (n + 2) = n + 2`. -/
-theorem envelope_S₂_eq (n : ℕ) (h : Luby.isEnvelope n = true) :
-    Luby.S₂ (n + 2) = n + 2 := by
+theorem envelope_S₂_eq (n : ℕ) (h : Luby.isEnvelope n = true) : Luby.S₂ (n + 2) = n + 2 := by
   unfold Luby.isEnvelope at h
   exact of_decide_eq_true h
 
 /-- Local: from `isEnvelope n`, derive `n + 2 = 2^j` where `j = (n+3).size - 1`. -/
-theorem envelope_gives_pow2 (n : ℕ) (h : Luby.isEnvelope n = true) :
-    n + 2 = 2 ^ ((n + 3).size - 1) := by
+theorem envelope_gives_pow2 (n : ℕ) (h : Luby.isEnvelope n = true)
+    : n + 2 = 2 ^ ((n + 3).size - 1) := by
   have h' := envelope_S₂_eq n h
   simp only [Luby.S₂] at h'
   have : (n + 2).succ = n + 3 := by omega
@@ -86,8 +84,7 @@ theorem envelope_gives_pow2 (n : ℕ) (h : Luby.isEnvelope n = true) :
   omega
 
 /-- `ofNat(t).start = segmentStarts t` for `t ≥ 1`. -/
-theorem ofNat_start_eq (t : ℕ) (ht : t ≥ 1) :
-    (Segment.ofNat t).start = segmentStarts t := by
+theorem ofNat_start_eq (t : ℕ) (ht : t ≥ 1) : (Segment.ofNat t).start = segmentStarts t := by
   obtain ⟨k, rfl⟩ : ∃ k, t = k + 1 := ⟨t - 1, by omega⟩
   simp only [Segment.ofNat]
   rw [← segmentStarts_to_segment_start]
@@ -105,13 +102,12 @@ theorem segmentStarts_pow2_add_one (a : ℕ) : segmentStarts (2 ^ a + 1) = 2 ^ (
   exact h
 
 /-- Local: `segmentIdCovering n ≤ 2^a` when `n ≤ 2^(a+1) - 2`. -/
-theorem segmentIdCovering_le' (a : ℕ) (n : ℕ) (hn : n ≤ 2 ^ (a + 1) - 2) :
-    segmentIdCovering n ≤ 2 ^ a := by
+theorem segmentIdCovering_le' (a : ℕ) (n : ℕ) (hn : n ≤ 2 ^ (a + 1) - 2)
+    : segmentIdCovering n ≤ 2 ^ a := by
   have h_pow_pos : 2 ≤ 2 ^ (a + 1) := by
     have h1 : 2 ^ 1 ≤ 2 ^ (a + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
     simpa using h1
-  have h_gt : segmentStarts (2 ^ a + 1) > n := by
-    rw [segmentStarts_pow2_add_one]; omega
+  have h_gt : segmentStarts (2 ^ a + 1) > n := by rw [segmentStarts_pow2_add_one]; omega
   show segmentIdOver n - 1 ≤ 2 ^ a
   have h_exist : ∃ i, segmentStarts i > n := ⟨n + 2, segmentStarts_gt_self' n⟩
   have h_le : Nat.find h_exist ≤ 2 ^ a + 1 := Nat.find_min' h_exist h_gt
@@ -120,11 +116,9 @@ theorem segmentIdCovering_le' (a : ℕ) (n : ℕ) (hn : n ≤ 2 ^ (a + 1) - 2) :
 
 /- ### Envelope case -/
 
-/--
-At an envelope `n` (where `isEnvelope n`), `lubyViaSegment n = S₂ n`.
--/
-theorem lubyViaSegment_at_envelope (n : ℕ) (h : Luby.isEnvelope n = true) :
-    lubyViaSegment n = Luby.S₂ n := by
+/-- At an envelope `n` (where `isEnvelope n`), `lubyViaSegment n = S₂ n`. -/
+theorem lubyViaSegment_at_envelope (n : ℕ) (h : Luby.isEnvelope n = true)
+    : lubyViaSegment n = Luby.S₂ n := by
   -- Case split: n = 0 vs n > 0
   obtain rfl | n_pos := Nat.eq_zero_or_pos n
   · -- n = 0: direct computation
@@ -133,10 +127,12 @@ theorem lubyViaSegment_at_envelope (n : ℕ) (h : Luby.isEnvelope n = true) :
     -- S₂ 0 = 2 ^ ((0+1).size - 1) = 2 ^ (1.size - 1) = 2 ^ 0 = 1
     have h_size1 : (1 : ℕ).size = 1 := by
       have h1eq : (1 : ℕ) = 2 ^ 0 := by norm_num
-      rw [h1eq, size_of_pow2_eq_self_add_one]; norm_num
+      rw [h1eq, size_of_pow2_eq_self_add_one]
+      norm_num
     show 1 = Luby.S₂ 0
     unfold Luby.S₂
-    rw [h_size1]; norm_num
+    rw [h_size1]
+    norm_num
   -- n > 0: extract j from envelope condition
   -- isEnvelope n means S₂ (n + 2) = n + 2, i.e., 2^((n+3).size - 1) = n + 2
   have h_pow := envelope_gives_pow2 n h -- n + 2 = 2 ^ ((n + 3).size - 1)
@@ -156,8 +152,7 @@ theorem lubyViaSegment_at_envelope (n : ℕ) (h : Luby.isEnvelope n = true) :
     rw [hn_eq, show j = (j - 1) + 1 from by omega]
     exact segmentIdOver_at_envelope (j - 1)
   -- segmentIdCovering n = 2^(j-1)
-  have h_cov : segmentIdCovering n = 2 ^ (j - 1) := by
-    simp [segmentIdCovering, h_over]
+  have h_cov : segmentIdCovering n = 2 ^ (j - 1) := by simp [segmentIdCovering, h_over]
   -- Unfold lubyViaSegment and S₂, reduce to showing exponents equal
   show 2 ^ (n - (Segment.ofNat (segmentIdCovering n)).start) = 2 ^ (n.succ.size - 1)
   rw [h_cov]
@@ -205,11 +200,12 @@ theorem lubyViaSegment_at_envelope (n : ℕ) (h : Luby.isEnvelope n = true) :
 /--
 For `¬isEnvelope n`, the Luby recursion step preserves the offset within the covering segment.
 -/
-theorem lubyViaSegment_non_envelope (n : ℕ) (h : ¬(Luby.isEnvelope n = true)) :
-    lubyViaSegment n = lubyViaSegment (n + 1 - Luby.S₂ n) := by
+theorem lubyViaSegment_non_envelope (n : ℕ) (h : ¬(Luby.isEnvelope n = true))
+    : lubyViaSegment n = lubyViaSegment (n + 1 - Luby.S₂ n) := by
   -- n ≥ 1 (since isEnvelope 0 = true)
   have n_pos : n ≥ 1 := by
-    by_contra hlt; push Not at hlt
+    by_contra hlt
+    push Not at hlt
     have : n = 0 := by omega
     subst this
     have : Luby.isEnvelope 0 = true := by simp [Luby.isEnvelope, Luby.S₂, Nat.size, Nat.binaryRec]
@@ -221,12 +217,14 @@ theorem lubyViaSegment_non_envelope (n : ℕ) (h : ¬(Luby.isEnvelope n = true))
   -- a ≥ 1
   have ha_ge1 : a ≥ 1 := by
     have h1 : (2 : ℕ).size ≤ (n + 1).size := Nat.size_le_size (by omega)
-    rw [size2_eq_2] at h1; omega
+    rw [size2_eq_2] at h1
+    omega
   -- Size bounds: 2^a ≤ n + 1 < 2^(a+1)
   have h_a1_size : (n + 1).size = a + 1 := by omega
   have h_lower : 2 ^ a ≤ n + 1 := by
     have := @n_ge_subenvelope (n + 1) (by omega)
-    simp only [ha_def] at this ⊢; exact this
+    simp only [ha_def] at this ⊢
+    exact this
   have h_upper : n + 1 < 2 ^ (a + 1) := by
     have := Nat.lt_size_self (n + 1)
     rwa [h_a1_size] at this
@@ -239,10 +237,12 @@ theorem lubyViaSegment_non_envelope (n : ℕ) (h : ¬(Luby.isEnvelope n = true))
         have h_succ_eq : (n + 2).succ = 2 ^ (a + 1) + 1 := by omega
         rw [h_succ_eq]
         have h_one_lt : (1 : ℕ) < 2 ^ (a + 1) := by
-          calc (1 : ℕ) < 2 ^ 1 := by norm_num
+          calc
+            (1 : ℕ)
+              < 2 ^ 1 := by norm_num
             _ ≤ 2 ^ (a + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
         rw [size_of_pow2 h_one_lt, size_of_pow2_eq_self_add_one,
-            show a + 1 + 1 - 1 = a + 1 from by omega]
+          show a + 1 + 1 - 1 = a + 1 from by omega]
         exact heq.symm
       unfold Luby.isEnvelope
       exact decide_eq_true_eq.mpr h_S2_eq
@@ -252,15 +252,15 @@ theorem lubyViaSegment_non_envelope (n : ℕ) (h : ¬(Luby.isEnvelope n = true))
   have hn'_le : n' ≤ 2 ^ a - 2 := by simp only [hn'_def]; omega
   have hn'_add : n = n' + (2 ^ a - 1) := by simp only [hn'_def]; omega
   -- Goal: lubyViaSegment n = lubyViaSegment n'
-  rw [h_S2]; rw [show n + 1 - 2 ^ a = n' from rfl]
+  rw [h_S2]
+  rw [show n + 1 - 2 ^ a = n' from rfl]
   -- Let t' = segmentIdCovering n'
   set t' := segmentIdCovering n' with ht'_def
   -- t' ≥ 1
   have ht'_ge1 : t' ≥ 1 := segmentIdCovering_pos' n'
   -- t' ≤ 2^(a-1) (since n' ≤ 2^a - 2 = 2^((a-1)+1) - 2)
   have ht'_le : t' ≤ 2 ^ (a - 1) := by
-    have h1 : n' ≤ 2 ^ ((a - 1) + 1) - 2 := by
-      rw [show (a - 1) + 1 = a from by omega]; exact hn'_le
+    have h1 : n' ≤ 2 ^ ((a - 1) + 1) - 2 := by rw [show (a - 1) + 1 = a from by omega]; exact hn'_le
     exact segmentIdCovering_le' (a - 1) n' h1
   -- Define t = 2^(a-1) + t'
   set t := 2 ^ (a - 1) + t' with ht_def
@@ -269,16 +269,14 @@ theorem lubyViaSegment_non_envelope (n : ℕ) (h : ¬(Luby.isEnvelope n = true))
     rw [ht_def, show a = (a - 1) + 1 from by omega]
     exact segmentStarts_shift (a - 1) t' ht'_ge1 ht'_le
   -- segmentStarts t' ≤ n' (from the Nat.find characterization)
-  have h_over_n' : segmentIdOver n' = t' + 1 := by
-    simp only [segmentIdCovering] at ht'_def; omega
+  have h_over_n' : segmentIdOver n' = t' + 1 := by simp only [segmentIdCovering] at ht'_def; omega
   have h_starts_t'_le : segmentStarts t' ≤ n' := by
     have h_lt : t' < segmentIdOver n' := by rw [h_over_n']; omega
     unfold segmentIdOver at h_lt
     have h_neg := Nat.find_min _ h_lt
     omega
   -- segmentStarts t ≤ n
-  have h_starts_t_le : segmentStarts t ≤ n := by
-    rw [h_shift, hn'_add]; omega
+  have h_starts_t_le : segmentStarts t ≤ n := by rw [h_shift, hn'_add]; omega
   -- segmentStarts (t + 1) > n
   have h_starts_t1_gt : segmentStarts (t + 1) > n := by
     have ht1_eq : t + 1 = 2 ^ (a - 1) + (t' + 1) := by omega
@@ -290,11 +288,12 @@ theorem lubyViaSegment_non_envelope (n : ℕ) (h : ¬(Luby.isEnvelope n = true))
       exact Nat.find_spec h_exist'
     obtain ht'1_le | ht'1_gt := le_or_gt (t' + 1) (2 ^ (a - 1))
     · -- Use shift identity
-      have h_shift1 : segmentStarts (2 ^ (a - 1) + (t' + 1)) =
-          (2 ^ a - 1) + segmentStarts (t' + 1) := by
+      have h_shift1
+          : segmentStarts (2 ^ (a - 1) + (t' + 1)) = (2 ^ a - 1) + segmentStarts (t' + 1) := by
         rw [show a = (a - 1) + 1 from by omega]
         exact segmentStarts_shift (a - 1) (t' + 1) (by omega) ht'1_le
-      rw [h_shift1, hn'_add]; omega
+      rw [h_shift1, hn'_add]
+      omega
     · -- t' = 2^(a-1), so t + 1 = 2^a + 1
       have ht'_eq_bound : t' = 2 ^ (a - 1) := by omega
       have h_rw : 2 ^ (a - 1) + (t' + 1) = 2 ^ a + 1 := by
@@ -302,19 +301,18 @@ theorem lubyViaSegment_non_envelope (n : ℕ) (h : ¬(Luby.isEnvelope n = true))
         have : 2 ^ (a - 1) + 2 ^ (a - 1) = 2 ^ a := by
           rw [← two_pow_succ (a - 1), show a - 1 + 1 = a from by omega]
         omega
-      rw [h_rw, segmentStarts_pow2_add_one, hn'_add]; omega
+      rw [h_rw, segmentStarts_pow2_add_one, hn'_add]
+      omega
   -- Prove segmentIdCovering n = t
   have h_seg_id : segmentIdCovering n = t := by
-    suffices h_over_n : segmentIdOver n = t + 1 by
-      simp [segmentIdCovering, h_over_n]
+    suffices h_over_n : segmentIdOver n = t + 1 by simp [segmentIdCovering, h_over_n]
     simp only [segmentIdOver]
     have h_exist : ∃ i, segmentStarts i > n := ⟨n + 2, segmentStarts_gt_self' n⟩
     refine (Nat.find_eq_iff h_exist).mpr ⟨h_starts_t1_gt, ?_⟩
     intro j hj
     exact not_lt.mpr (Nat.le_trans (segmentStarts_is_monotone (by omega : j ≤ t)) h_starts_t_le)
   -- Compute offsets: n - segmentStarts t = n' - segmentStarts t'
-  have h_offset_eq : n - segmentStarts t = n' - segmentStarts t' := by
-    rw [h_shift, hn'_add]; omega
+  have h_offset_eq : n - segmentStarts t = n' - segmentStarts t' := by rw [h_shift, hn'_add]; omega
   -- Conclude: both lubyViaSegment values use the same exponent
   show lubyViaSegment n = lubyViaSegment n'
   rw [lubyViaSegment_def n, lubyViaSegment_def n']
@@ -349,10 +347,12 @@ public theorem lubyViaSegment_eq_luby (n : ℕ) : lubyViaSegment n = Luby.luby n
       rename_i h_nenv
       -- Show n + 1 - S₂ n < n (for the inductive hypothesis)
       have n_pos : n ≥ 1 := by
-        by_contra hlt; push Not at hlt
+        by_contra hlt
+        push Not at hlt
         have : n = 0 := by omega
         subst this
-        have : Luby.isEnvelope 0 = true := by simp [Luby.isEnvelope, Luby.S₂, Nat.size, Nat.binaryRec]
+        have : Luby.isEnvelope 0 = true := by
+          simp [Luby.isEnvelope, Luby.S₂, Nat.size, Nat.binaryRec]
         exact h_nenv this
       have h_S2_ge2 : Luby.S₂ n ≥ 2 := S₂_ge_two' n (by omega)
       have h_dec : n + 1 - Luby.S₂ n < n := by omega

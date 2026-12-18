@@ -24,15 +24,11 @@ import Mathlib.Tactic.ReduceModChar
 
 open Finset Nat
 
-/--
-The size (bit length) of the natural number 2 is 2.
--/
+/-- The size (bit length) of the natural number 2 is 2. -/
 @[simp]
 public theorem size2_eq_2 : (2 : ℕ).size = 2 := by simp [size, binaryRec]
 
-/--
-For any natural number n ≥ 2, the size of n + 2 is at least 3.
--/
+/-- For any natural number n ≥ 2, the size of n + 2 is at least 3. -/
 @[simp]
 public theorem size2_add_2_ge_2 {n : ℕ} (h : n ≥ 2) : (n + 2).size ≥ 3 := by
   have s1 : n + 2 ≥ 2 + 2 := by exact Nat.add_le_add_right h 2
@@ -40,26 +36,21 @@ public theorem size2_add_2_ge_2 {n : ℕ} (h : n ≥ 2) : (n + 2).size ≥ 3 := 
   simp at s2
   exact s2
 
-/--
-For any natural number n ≥ 4, the size of n is at least 3.
--/
+/-- For any natural number n ≥ 4, the size of n is at least 3. -/
 @[simp]
 public theorem size4_add_0_ge_2 {n : ℕ} (h : n ≥ 4) : n.size ≥ 3 := by
   have s1 : n.size ≥ (4 : ℕ).size := by exact size_le_size h
   simp at s1
   exact s1
 
-/--
-The length of the bit representation equals the size of a natural number.
--/
+/-- The length of the bit representation equals the size of a natural number. -/
 public theorem bitslength_eq_size (n : ℕ) : n.bits.length = n.size := by exact size_eq_bits_len n
 
 /--
 For `n ≥ 2` and `k < 2 ^ n`, adding k to `2 ^ n` does not change the bit size.
 In other words, `(2 ^ n + k).size = (2 ^ n).size` when k is strictly less than `2 ^ n`.
 -/
-public theorem size_of_pow2 {k n : ℕ} (h2 : k < 2 ^ n) :
-    (2 ^ n + k).size = ((2 : ℕ) ^ n).size := by
+public theorem size_of_pow2 {k n : ℕ} (h2 : k < 2 ^ n) : (2 ^ n + k).size = ((2 : ℕ) ^ n).size := by
   have s1 : (2 ^ n + k).size ≤ n + 1 := by
     have : 2 ^ n + k < 2 ^ (n + 1) := by
       have t1 : 2 ^ n + k < 2 ^ n + 2 ^ n := by exact Nat.add_lt_add_left h2 (2 ^ n)
@@ -68,22 +59,16 @@ public theorem size_of_pow2 {k n : ℕ} (h2 : k < 2 ^ n) :
       exact t1
     exact size_le.mpr this
   have s2 : (2 ^ n).size = n + 1 := by exact size_pow
-  simp [←s2] at s1
-  have s3 : (2 ^ n + k).size ≥ (2 ^ n).size := by
-    exact size_le_size (Nat.le_add_right (2 ^ n) k)
+  simp [← s2] at s1
+  have s3 : (2 ^ n + k).size ≥ (2 ^ n).size := by exact size_le_size (Nat.le_add_right (2 ^ n) k)
   exact Nat.le_antisymm s1 s3
 
-/--
-The bit representation of `2 * n + 1` is true (1) prepended to the bit representation of n.
--/
-example (n : ℕ) : (2 * n + 1).bits = true :: n.bits := by
-  exact bit1_bits n
+/-- The bit representation of `2 * n + 1` is true (1) prepended to the bit representation of n. -/
+example (n : ℕ) : (2 * n + 1).bits = true :: n.bits := by exact bit1_bits n
 
-/--
-The size of `2 ^ n` equals `n + 1`.
--/
+/-- The size of `2 ^ n` equals `n + 1`. -/
 public theorem size_of_pow2_eq_self_add_one (n : ℕ) : ((2 : ℕ) ^ n).size = n + 1 := by
-  simp [←bitslength_eq_size]
+  simp [← bitslength_eq_size]
   induction n with
   | zero => simp
   | succ n hn =>
@@ -94,16 +79,15 @@ public theorem size_of_pow2_eq_self_add_one (n : ℕ) : ((2 : ℕ) ^ n).size = n
     simp [this]
     exact hn
 
-/--
-The bit representation of `2 ^ n - 1` consists of n true bits.
--/
+/-- The bit representation of `2 ^ n - 1` consists of n true bits. -/
 public theorem pow2_sub_one {n : ℕ} : (2 ^ n - 1).bits = List.iterate (·) true n := by
   induction n with
   | zero => simp
   | succ n hn =>
     have s1 : 2 ^ (n + 1) - 1 = 2 * (2 ^ n - 1) + 1 := by
       calc
-        2 ^ (n + 1) - 1 = 2 * 2 ^ n - 1 := by grind
+        2 ^ (n + 1) - 1
+          = 2 * 2 ^ n - 1 := by grind
         _ = 2 * 2 ^ n + 1 - 2 := by exact rfl
         _ = 1 + 2 * 2 ^ n - 2 := by rw [add_comm]
         _ = 1 + 2 * (2 ^ n - 1) := by
@@ -115,21 +99,19 @@ public theorem pow2_sub_one {n : ℕ} : (2 ^ n - 1).bits = List.iterate (·) tru
     simp [s1]
     exact hn
 
-/--
-If adding k to n doesn't increase the size beyond n.size, then the size stays the same.
--/
-public theorem size_add' {n k : ℕ} (ha : 0 < k) (hb : (n + k).size < n.size + 1) : (n + k).size = n.size := by
+/-- If adding k to n doesn't increase the size beyond n.size, then the size stays the same. -/
+public theorem size_add' {n k : ℕ} (ha : 0 < k) (hb : (n + k).size < n.size + 1)
+    : (n + k).size = n.size := by
   have t1 : n < n + k := by exact Nat.lt_add_of_pos_right ha
   have t2 : n.size ≤ (n + k).size := size_le_size (by grind)
-  obtain l|e : n.size < (n + k).size ∨ n.size = (n + k).size := Or.symm (eq_or_lt_of_le t2)
-  · have l' : ¬(n + k).size < n.size + 1 := not_lt.mpr l
+  obtain l | e : n.size < (n + k).size ∨ n.size = (n + k).size := Or.symm (eq_or_lt_of_le t2)
+  · have l' : ¬ (n + k).size < n.size + 1 := not_lt.mpr l
     exact absurd hb l'
   · exact id (Eq.symm e)
 
-/--
-For `n > 0` and `0 < k ≤ 2 ^ (n - 1)`, the size of `2 ^ n - k` equals n.
--/
-public theorem size_sub {n k : ℕ} (h : 0 < n) (ha : 0 < k) (hb : k ≤ 2 ^ (n - 1)) : (2 ^ n - k).size = n := by
+/-- For `n > 0` and `0 < k ≤ 2 ^ (n - 1)`, the size of `2 ^ n - k` equals n. -/
+public theorem size_sub {n k : ℕ} (h : 0 < n) (ha : 0 < k) (hb : k ≤ 2 ^ (n - 1))
+    : (2 ^ n - k).size = n := by
   have p1 : 0 < n := by
     have p : 1 ≤ n := by exact h
     have t1 : (1 : ℕ).size ≤ n := by
@@ -175,33 +157,27 @@ public theorem size_sub {n k : ℕ} (h : 0 < n) (ha : 0 < k) (hb : k ≤ 2 ^ (n 
     exact r2
   exact le_antisymm t1 t2
 
-/--
-If a has a strictly smaller size than b, then a < b.
--/
+/-- If a has a strictly smaller size than b, then a < b. -/
 public theorem le_if_le_size {a b : ℕ} : a.size < b.size → a < b := by
   intro h1
   by_contra h2
   simp at h2
   have c1 : b.size ≤ a.size := by exact size_le_size h2
-  have c2 : ¬a.size < b.size := by exact not_lt.mpr c1
+  have c2 : ¬ a.size < b.size := by exact not_lt.mpr c1
   exact absurd h1 c2
 
-/--
-Every natural number less than `2 ^ k` has size at most k.
--/
-public theorem pow2_is_minimum (k : ℕ) : ∀ n < ((2 : ℕ) ^ k) , n.size ≤ k := by
+/-- Every natural number less than `2 ^ k` has size at most k. -/
+public theorem pow2_is_minimum (k : ℕ) : ∀ n < ((2 : ℕ) ^ k), n.size ≤ k := by
   intro n hn
   have t1 : n.size ≤ (2 ^ k).size := size_le_size (le_of_succ_le hn)
   have t2 : (2 ^ k).size = k + 1 := size_of_pow2_eq_self_add_one k
   simp [t2] at t1
   exact size_le.mpr hn
 
-/--
-For `n ≥ 1`, n is at least `2 ^ (n.size - 1)`.
--/
-public theorem n_ge_subenvelope {n: ℕ} (h : 1 ≤ n) : n ≥ 2 ^ (n.size - 1) := by
-  obtain t|f : 1 = n ∨ 1 < n := by exact eq_or_lt_of_le h
-  · simp [←t]
+/-- For `n ≥ 1`, n is at least `2 ^ (n.size - 1)`. -/
+public theorem n_ge_subenvelope {n : ℕ} (h : 1 ≤ n) : n ≥ 2 ^ (n.size - 1) := by
+  obtain t | f : 1 = n ∨ 1 < n := by exact eq_or_lt_of_le h
+  · simp [← t]
   · have n2 : (2 : ℕ).size = 2 := by simp [size, binaryRec]
     have h1 : 2 ≤ n := f
     have h2 : 2 ≤ n.size := by
@@ -217,7 +193,7 @@ public theorem n_ge_subenvelope {n: ℕ} (h : 1 ≤ n) : n ≥ 2 ^ (n.size - 1) 
               have t1 : (2 : ℕ).size - 1 - 1 ≤ n.size - 1 - 1 := by
                 have : (2 : ℕ).size - 1 ≤ n.size - 1 := by
                   refine Nat.sub_le_sub_right ?_ 1
-                  · simp [n2] ; exact h2
+                  · simp [n2]; exact h2
                 exact Nat.sub_le_sub_right this 1
               simp
             exact Nat.one_le_two_pow

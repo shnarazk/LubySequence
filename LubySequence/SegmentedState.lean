@@ -60,7 +60,8 @@ theorem segmentIdCovering_ge_one (n : ℕ) : segmentIdCovering n ≥ 1 :=
 /-- `segmentIdCovering n + 1 = segmentIdOver n` -/
 theorem segmentIdCovering_add_one (n : ℕ) : segmentIdCovering n + 1 = segmentIdOver n := by
   have := segmentIdOver_ge_two n
-  simp only [segmentIdCovering]; omega
+  simp only [segmentIdCovering]
+  omega
 
 /-- `segmentStarts (segmentIdOver n) > n` -/
 theorem segmentStarts_over_gt (n : ℕ) : segmentStarts (segmentIdOver n) > n := by
@@ -69,90 +70,89 @@ theorem segmentStarts_over_gt (n : ℕ) : segmentStarts (segmentIdOver n) > n :=
   exact Nat.find_spec h_ex
 
 /-- `segmentStarts (segmentIdCovering n + 1) > n` (the next segment starts after n). -/
-theorem segmentStarts_covering_succ_gt (n : ℕ) :
-    segmentStarts (segmentIdCovering n + 1) > n := by
+theorem segmentStarts_covering_succ_gt (n : ℕ) : segmentStarts (segmentIdCovering n + 1) > n := by
   rw [segmentIdCovering_add_one]; exact segmentStarts_over_gt n
 
 /-- For `j < segmentIdOver n`, `segmentStarts j ≤ n`. -/
-theorem segmentStarts_lt_over_le (n j : ℕ) (hj : j < segmentIdOver n) :
-    segmentStarts j ≤ n := by
+theorem segmentStarts_lt_over_le (n j : ℕ) (hj : j < segmentIdOver n) : segmentStarts j ≤ n := by
   simp only [segmentIdOver] at hj
   have := Nat.find_min _ hj
   omega
 
 /-- `segmentStarts (segmentIdCovering n) ≤ n` -/
-theorem segmentStarts_covering_le (n : ℕ) :
-    segmentStarts (segmentIdCovering n) ≤ n := by
+theorem segmentStarts_covering_le (n : ℕ) : segmentStarts (segmentIdCovering n) ≤ n := by
   apply segmentStarts_lt_over_le
   have := segmentIdOver_ge_two n
-  simp only [segmentIdCovering]; omega
+  simp only [segmentIdCovering]
+  omega
 
 /-- `Segment.ofNat t` for `t ≥ 1` has `.start = segmentStarts t`. -/
-theorem ofNat_start_eq_segmentStarts (t : ℕ) (ht : t ≥ 1) :
-    (Segment.ofNat t).start = segmentStarts t := by
+theorem ofNat_start_eq_segmentStarts (t : ℕ) (ht : t ≥ 1)
+    : (Segment.ofNat t).start = segmentStarts t := by
   obtain ⟨k, rfl⟩ : ∃ k, t = k + 1 := ⟨t - 1, by omega⟩
   simp only [Segment.ofNat]
   rw [← segmentStarts_to_segment_start]
 
 /-- `Segment.ofNat t` for `t ≥ 1` has `.index = t`. -/
-theorem ofNat_index_eq (t : ℕ) (ht : t ≥ 1) :
-    (Segment.ofNat t).index = t := by
+theorem ofNat_index_eq (t : ℕ) (ht : t ≥ 1) : (Segment.ofNat t).index = t := by
   obtain ⟨k, rfl⟩ : ∃ k, t = k + 1 := ⟨t - 1, by omega⟩
   simp only [Segment.ofNat]
   rw [unfold_segment k]
 
 /-- `Segment.ofNat t` for `t ≥ 1` has `.length = trailingZeros t + 1`. -/
-theorem ofNat_length_eq (t : ℕ) (ht : t ≥ 1) :
-    (Segment.ofNat t).length = Nat.trailingZeros t + 1 := by
+theorem ofNat_length_eq (t : ℕ) (ht : t ≥ 1)
+    : (Segment.ofNat t).length = Nat.trailingZeros t + 1 := by
   simp only [Segment.length]
   rw [ofNat_index_eq t ht]
 
 /-- The start of segment `t+1` equals start of segment `t` plus length of segment `t`. -/
-theorem segmentStarts_succ (t : ℕ) (ht : t ≥ 1) :
-    segmentStarts (t + 1) = segmentStarts t + (Nat.trailingZeros t + 1) := by
+theorem segmentStarts_succ (t : ℕ) (ht : t ≥ 1)
+    : segmentStarts (t + 1) = segmentStarts t + (Nat.trailingZeros t + 1) := by
   simp only [segmentStarts]
   obtain ⟨k, rfl⟩ : ∃ k, t = k + 1 := ⟨t - 1, by omega⟩
   simp only [show k + 1 + 1 - 1 = k + 1 from by omega, show k + 1 - 1 = k from by omega]
   rw [Finset.sum_range_succ]
 
 /-- `Segment.next (Segment.ofNat t) = Segment.ofNat (t + 1)` for `t ≥ 1`. -/
-theorem segment_next_ofNat (t : ℕ) (ht : t ≥ 1) :
-    (Segment.ofNat t).next = Segment.ofNat (t + 1) := by
+theorem segment_next_ofNat (t : ℕ) (ht : t ≥ 1)
+    : (Segment.ofNat t).next = Segment.ofNat (t + 1) := by
   obtain ⟨k, rfl⟩ : ∃ k, t = k + 1 := ⟨t - 1, by omega⟩
   simp only [Segment.ofNat, Segment.next]
   rfl
 
 /-- `Segment.segmentCovering` unfolds to `Segment.ofNat (segmentIdCovering n)`. -/
-theorem segmentCovering_eq (n : ℕ) :
-    Segment.segmentCovering n = Segment.ofNat (segmentIdCovering n) := rfl
+theorem segmentCovering_eq (n : ℕ)
+    : Segment.segmentCovering n = Segment.ofNat (segmentIdCovering n) :=
+  rfl
 
 /-- The start of the covering segment of n. -/
-theorem segmentCovering_start (n : ℕ) :
-    (Segment.segmentCovering n).start = segmentStarts (segmentIdCovering n) := by
+theorem segmentCovering_start (n : ℕ)
+    : (Segment.segmentCovering n).start = segmentStarts (segmentIdCovering n) := by
   rw [segmentCovering_eq]
   exact ofNat_start_eq_segmentStarts _ (segmentIdCovering_ge_one n)
 
 /-- The length of the covering segment of n. -/
-theorem segmentCovering_length (n : ℕ) :
-    (Segment.segmentCovering n).length = Nat.trailingZeros (segmentIdCovering n) + 1 := by
+theorem segmentCovering_length (n : ℕ)
+    : (Segment.segmentCovering n).length = Nat.trailingZeros (segmentIdCovering n) + 1 := by
   rw [segmentCovering_eq]
   exact ofNat_length_eq _ (segmentIdCovering_ge_one n)
 
-/-- `segmentIdOver` is characterised: it is the least `i` with `segmentStarts i > n`.
-    This lemma establishes `segmentIdOver n = m` from witnessing the two Nat.find conditions. -/
-theorem segmentIdOver_eq_of_bounds (n m : ℕ)
-    (h_gt : segmentStarts m > n)
-    (h_min : ∀ j < m, segmentStarts j ≤ n) :
-    segmentIdOver n = m := by
+/--
+`segmentIdOver` is characterised: it is the least `i` with `segmentStarts i > n`.
+This lemma establishes `segmentIdOver n = m` from witnessing the two Nat.find conditions.
+-/
+theorem segmentIdOver_eq_of_bounds
+    (n m : ℕ) (h_gt : segmentStarts m > n) (h_min : ∀ j < m, segmentStarts j ≤ n)
+    : segmentIdOver n = m := by
   simp only [segmentIdOver]
   have h_ex : ∃ i : ℕ, segmentStarts i > n := ⟨m, h_gt⟩
   refine (Nat.find_eq_iff h_ex).mpr ⟨h_gt, ?_⟩
-  intro j hj; exact not_lt.mpr (h_min j hj)
+  intro j hj
+  exact not_lt.mpr (h_min j hj)
 
 /-- When `n + 1` is still in the same segment, `segmentIdCovering (n + 1) = segmentIdCovering n`. -/
-theorem segmentIdCovering_same (n : ℕ)
-    (h : n + 1 < segmentStarts (segmentIdCovering n + 1)) :
-    segmentIdCovering (n + 1) = segmentIdCovering n := by
+theorem segmentIdCovering_same (n : ℕ) (h : n + 1 < segmentStarts (segmentIdCovering n + 1))
+    : segmentIdCovering (n + 1) = segmentIdCovering n := by
   -- Let k = segmentIdCovering n, so segmentIdOver n = k + 1
   -- We know segmentStarts (k+1) > n+1 > n, and for j < k+1, segmentStarts j ≤ n ≤ n+1.
   -- So segmentIdOver (n+1) = k+1 as well, hence segmentIdCovering (n+1) = k.
@@ -167,10 +167,11 @@ theorem segmentIdCovering_same (n : ℕ)
   show segmentIdOver (n + 1) - 1 = segmentIdCovering n
   omega
 
-/-- When `n + 1` crosses to the next segment, `segmentIdCovering (n + 1) = segmentIdCovering n + 1`. -/
-theorem segmentIdCovering_next (n : ℕ)
-    (h : n + 1 = segmentStarts (segmentIdCovering n + 1)) :
-    segmentIdCovering (n + 1) = segmentIdCovering n + 1 := by
+/--
+When `n + 1` crosses to the next segment, `segmentIdCovering (n + 1) = segmentIdCovering n + 1`.
+-/
+theorem segmentIdCovering_next (n : ℕ) (h : n + 1 = segmentStarts (segmentIdCovering n + 1))
+    : segmentIdCovering (n + 1) = segmentIdCovering n + 1 := by
   -- Let k = segmentIdCovering n, so segmentIdOver n = k + 1.
   -- We have n + 1 = segmentStarts (k+1).
   -- segmentStarts (k+2) > segmentStarts (k+1) = n+1, so k+2 witnesses the upper bound.
@@ -178,7 +179,8 @@ theorem segmentIdCovering_next (n : ℕ)
   have hk := segmentIdCovering_ge_one n
   have h_over_eq : segmentIdOver (n + 1) = segmentIdCovering n + 2 := by
     apply segmentIdOver_eq_of_bounds
-    · have h_inc : segmentStarts (segmentIdCovering n + 1) < segmentStarts (segmentIdCovering n + 2) :=
+    · have h_inc
+          : segmentStarts (segmentIdCovering n + 1) < segmentStarts (segmentIdCovering n + 2) :=
         segmentStarts_is_increasing' (by omega) (by omega)
       omega
     · intro j hj
@@ -201,15 +203,19 @@ public theorem segmented_state_prop1 (n : ℕ) : ofNat (n + 1) = (ofNat n).next 
   have h_succ_gt : segmentStarts (k + 1) > n := segmentStarts_covering_succ_gt n
   -- Segment covering n
   have h_cov_start : (Segment.segmentCovering n).start = segmentStarts k := segmentCovering_start n
-  have h_cov_length : (Segment.segmentCovering n).length = Nat.trailingZeros k + 1 := segmentCovering_length n
+  have h_cov_length : (Segment.segmentCovering n).length = Nat.trailingZeros k + 1 :=
+    segmentCovering_length n
   -- segmentStarts (k + 1) = segmentStarts k + (trailingZeros k + 1)
   have h_starts_succ : segmentStarts (k + 1) = segmentStarts k + (Nat.trailingZeros k + 1) :=
     segmentStarts_succ k hk_ge1
   -- boundary: segmentStarts (k + 1) = start + length
-  have h_boundary : segmentStarts (k + 1) = (Segment.segmentCovering n).start + (Segment.segmentCovering n).length := by
+  have h_boundary
+      : segmentStarts (k + 1)
+        = (Segment.segmentCovering n).start + (Segment.segmentCovering n).length := by
     rw [h_cov_start, h_cov_length]; exact h_starts_succ
   -- start ≤ n
-  have h_seg_start_le : (Segment.segmentCovering n).start ≤ n := by rw [h_cov_start]; exact h_start_le
+  have h_seg_start_le : (Segment.segmentCovering n).start ≤ n := by
+    rw [h_cov_start]; exact h_start_le
   -- Define idx
   set idx := n - (Segment.segmentCovering n).start with hidx_def
   have h_idx_bound : idx < (Segment.segmentCovering n).length := by omega
@@ -229,8 +235,7 @@ public theorem segmented_state_prop1 (n : ℕ) : ofNat (n + 1) = (ofNat n).next 
     have h_start_n1 : (Segment.ofNat (k + 1)).start = segmentStarts (k + 1) :=
       ofNat_start_eq_segmentStarts (k + 1) (by omega)
     -- (n + 1) - start of next = 0
-    have h_idx_zero : n + 1 - (Segment.ofNat (k + 1)).start = 0 := by
-      rw [h_start_n1]; omega
+    have h_idx_zero : n + 1 - (Segment.ofNat (k + 1)).start = 0 := by rw [h_start_n1]; omega
     -- Unfold and show both sides equal ⟨ofNat(k+1), 0⟩
     show (⟨Segment.segmentCovering (n + 1), n + 1 - (Segment.segmentCovering (n + 1)).start⟩ : SegmentedState) =
       next ⟨Segment.segmentCovering n, n - (Segment.segmentCovering n).start⟩

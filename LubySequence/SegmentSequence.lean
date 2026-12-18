@@ -94,7 +94,8 @@ Custom string representation for `Segment`.
 Displays a segment in the form "Seg{index}@{start}:{end}" where end is `nextStart - 1`.
 -/
 public instance repl : Repr Segment where
-  reprPrec s n := "Seg" ++ reprPrec s.index n ++ "@" ++ reprPrec s.start n ++ ":" ++ reprPrec (s.nextStart - 1) n
+  reprPrec s n :=
+    "Seg" ++ reprPrec s.index n ++ "@" ++ reprPrec s.start n ++ ":" ++ reprPrec (s.nextStart - 1) n
 
 /--
 Compute the `repeating`-th segment after the current one.
@@ -105,8 +106,8 @@ For `repeating > 0`, recursively advances through segments.
 @[expose, simp]
 public def next (self : Segment := one) (repeating : ℕ := 1) : Segment :=
   match repeating with
-  | 0     => self
-  | t + 1 => let s := self.next t ; Segment.mk (s.index + 1) s.nextStart
+  | 0 => self
+  | t + 1 => let s := self.next t; Segment.mk (s.index + 1) s.nextStart
 
 /--
 Instance that allows using `+` operator to advance a segment by `n` steps.
@@ -129,7 +130,8 @@ For `s = 0`, returns a segment with index 1 and start 0.
 For `s > 0`, returns the segment reached after `s - 1` steps from `one`.
 -/
 @[expose, simp]
-public def ofNat (t : ℕ) : Segment := match t with
+public def ofNat (t : ℕ) : Segment :=
+  match t with
   | 0 => one
   | i + 1 => one + i
 
@@ -137,38 +139,41 @@ public def ofNat (t : ℕ) : Segment := match t with
 example : Segment.one.next 0 = { index := 1, start := 0 } := by simp
 example : Segment.next one 0 = { index := 1, start := 0 } := by simp
 example : Segment.one.next 1 = { index := 2, start := 1 } := by simp [nextStart, length]
-example : one + 1 = { index := 2, start := 1 } := by simp [←next_as_add, nextStart, length]
-example : Segment.ofNat 1 = { index := 1, start := 0 } := by simp [←next_as_add]
-example : Segment.ofNat 2 = { index := 2, start := 1 } := by simp [←next_as_add, nextStart, length]
+example : one + 1 = { index := 2, start := 1 } := by simp [← next_as_add, nextStart, length]
+example : Segment.ofNat 1 = { index := 1, start := 0 } := by simp [← next_as_add]
+example : Segment.ofNat 2 = { index := 2, start := 1 } := by simp [← next_as_add, nextStart, length]
 
 /--
 Explicit formula for the segment after `n` steps from `one`.
 The segment has index `n + 1` and its start position is the sum of all
 previous segment lengths, where each length is `trailingZeros (i + 1) + 1`.
 -/
-public theorem unfold_segment : ∀ t : ℕ,
-    one + t = { index := t + 1, start := ∑ i ∈ range t, (Nat.trailingZeros (i + 1) + 1) } := by
+public theorem unfold_segment
+    : ∀ t : ℕ,
+      one + t = { index := t + 1, start := ∑ i ∈ range t, (Nat.trailingZeros (i + 1) + 1) } := by
   intro t
-  simp only [←next_as_add] at *
+  simp only [← next_as_add] at *
   induction t with
   | zero => simp
   | succ t ih =>
     rw [next]
     simp only [ih, nextStart, length]
-    have : ∑ i ∈ range t, (Nat.trailingZeros (i + 1) + 1) + (Nat.trailingZeros (t + 1) + 1) =
-        ∑ i ∈ range (t + 1), (Nat.trailingZeros (i + 1) + 1) := by
+    have : ∑ i ∈ range t, (Nat.trailingZeros (i + 1) + 1) + (Nat.trailingZeros (t + 1) + 1)
+        = ∑ i ∈ range (t + 1), (Nat.trailingZeros (i + 1) + 1) := by
       exact Eq.symm (sum_range_succ (fun x ↦ Nat.trailingZeros (x + 1) + 1) t)
     simp [this]
 
-/- #eval List.range 20
-    |>.map (fun n ↦ (n, (Segment.zero.next n).start, ∑ i ∈ range n, (trailingZeros (i + 1) + 1)))
+/-
+#eval List.range 20
+ |>.map (fun n ↦ (n, (Segment.zero.next n).start, ∑ i ∈ range n, (trailingZeros (i + 1) + 1)))
 -/
 
 /--
 The start position of the segment after `n` steps from zero is the sum of
 the lengths of all previous segments (each length is `trailingZeros (i + 1) + 1`).
 -/
-public theorem unfold_segment_start : ∀ t : ℕ, (one + t).start = ∑ i ∈ range t, (Nat.trailingZeros (i + 1) + 1) := by
+public theorem unfold_segment_start
+    : ∀ t : ℕ, (one + t).start = ∑ i ∈ range t, (Nat.trailingZeros (i + 1) + 1) := by
   intro t
   simp only [unfold_segment]
 
@@ -186,16 +191,18 @@ example : segmentStarts 1 = 0 := by simp [segmentStarts]
 example : segmentStarts 2 = 1 := by simp [segmentStarts]
 example : segmentStarts 3 = 3 := by
   simp [segmentStarts, range, Nat.trailingZeros]
-  exact
-    Nat.add_succ 2
-      (if 1 = 2 ^ (Nat.size 1 - 1) then Nat.size 1 - 1
-      else Nat.trailingZeros (1 - 2 ^ (Nat.size 1 - 1)))
+  exact Nat.add_succ 2
+    (if 1 = 2 ^ (Nat.size 1 - 1) then
+       Nat.size 1 - 1
+     else
+       Nat.trailingZeros (1 - 2 ^ (Nat.size 1 - 1)))
 
 /--
 The `segmentStarts` function is monotonic: if `a ≤ b`, then `segmentStarts a ≤ segmentStarts b`.
 This follows from the fact that each term in the sum is non-negative.
 -/
-public theorem segmentStarts_is_monotone : ∀ {a b : ℕ}, a ≤ b → segmentStarts a ≤ segmentStarts b := by
+public theorem segmentStarts_is_monotone
+    : ∀ {a b : ℕ}, a ≤ b → segmentStarts a ≤ segmentStarts b := by
   intros a b h
   induction h with
   | refl => simp [segmentStarts]
@@ -203,14 +210,12 @@ public theorem segmentStarts_is_monotone : ∀ {a b : ℕ}, a ≤ b → segmentS
     expose_names
     have : segmentStarts m ≤ segmentStarts m.succ := by
       simp [segmentStarts]
-      refine  sum_le_sum_of_subset ?_
+      refine sum_le_sum_of_subset ?_
       · refine range_subset_range.mpr ?_
         · exact Nat.sub_le m 1
     exact Nat.le_trans ih this
 
-/--
-Strict lower bound for `segmentStarts`: for any `s`, `segmentStarts (s + 2) > s`.
--/
+/-- Strict lower bound for `segmentStarts`: for any `s`, `segmentStarts (s + 2) > s`. -/
 public theorem segmentStarts_gt_self : ∀ t : ℕ, segmentStarts (t + 2) > t := by
   intro n
   simp [segmentStarts]
@@ -218,7 +223,8 @@ public theorem segmentStarts_gt_self : ∀ t : ℕ, segmentStarts (t + 2) > t :=
     refine sum_le_sum ?_
     · intro i ih
       exact Nat.le_add_left 1 (Nat.trailingZeros (i + 1))
-  have aux (n : ℕ) : ∑ i ∈ range n, 1 = n := sum_range_induction (fun k ↦ 1) id rfl n fun k ↦ congrFun rfl
+  have aux (n : ℕ) : ∑ i ∈ range n, 1 = n :=
+    sum_range_induction (fun k ↦ 1) id rfl n fun k ↦ congrFun rfl
   exact le_of_eq_of_le (id (Eq.symm (aux (n + 1)))) this
 
 /--
@@ -237,7 +243,8 @@ The `segmentStarts` function is strictly increasing for positive indices.
 If `0 < a < b`, then `segmentStarts a < segmentStarts b`.
 This follows from the fact that each segment has positive length.
 -/
-public theorem segmentStarts_is_increasing' : ∀ {a b : ℕ}, a > 0 → a < b → segmentStarts a < segmentStarts b := by
+public theorem segmentStarts_is_increasing'
+    : ∀ {a b : ℕ}, a > 0 → a < b → segmentStarts a < segmentStarts b := by
   intros a b a_ge_1 h
   simp [segmentStarts]
   let d := b - a
@@ -252,7 +259,8 @@ public theorem segmentStarts_is_increasing' : ∀ {a b : ℕ}, a > 0 → a < b �
     refine sum_le_sum ?_
     · intro i i_def
       exact Nat.le_add_left 1 (Nat.trailingZeros (a - 1 + i + 1))
-  have aux : ∑ x ∈ range d, 1 = 1 * d := sum_range_induction (fun k ↦ 1) (HMul.hMul 1) rfl d fun k ↦ congrFun rfl
+  have aux : ∑ x ∈ range d, 1 = 1 * d :=
+    sum_range_induction (fun k ↦ 1) (HMul.hMul 1) rfl d fun k ↦ congrFun rfl
   simp [aux] at this
   replace aux : 0 < d := d_ge_1
   exact Nat.lt_of_lt_of_le d_ge_1 this
@@ -264,9 +272,9 @@ which identifies the boundary between segments covering and not covering positio
 -/
 @[expose]
 public def segmentIdOver (n : ℕ) : ℕ :=
-  Nat.find (by use n + 2 ; exact segmentStarts_gt_self n : ∃ i : ℕ, segmentStarts i > n)
+  Nat.find (by use n + 2; exact segmentStarts_gt_self n : ∃ i : ℕ, segmentStarts i > n)
 
-theorem segmentStarts_is_infinite (n: ℕ) : ∃ i, segmentStarts i > n := by
+theorem segmentStarts_is_infinite (n : ℕ) : ∃ i, segmentStarts i > n := by
   use n + 2
   exact segmentStarts_gt_self n
 
@@ -286,18 +294,17 @@ which has index 1, so `segmentIdOver 0` returns the next segment's index (2).
 -/
 public theorem segmentIdOver_0 : segmentIdOver 0 = 2 := by
   simp [segmentIdOver]
-  refine
-    (Nat.find_eq_iff
-          (Eq.ndrec (motive := fun {p} ↦ ∀ [DecidablePred p], ∃ n, p n)
-            (fun [DecidablePred fun i ↦ segmentStarts i > 0] ↦ segmentStarts_is_infinite 0)
-            (funext fun i ↦ by exact Eq.propIntro (fun a ↦ a) fun a ↦ a))).mpr
-            -- (funext fun i ↦ gt_iff_lt._simp_1))).mpr
-      ?_
+  refine (Nat.find_eq_iff (Eq.ndrec
+      (motive := fun {p} ↦ ∀ [DecidablePred p], ∃ n, p n)
+      (fun [DecidablePred fun i ↦ segmentStarts i > 0] ↦ segmentStarts_is_infinite 0)
+      (funext fun i ↦ by exact Eq.propIntro (fun a ↦ a) fun a ↦ a))).mpr
+    -- (funext fun i ↦ gt_iff_lt._simp_1))).mpr
+    ?_
   · constructor
     · simp [segmentStarts]
     · intro n n_def
       replace n_def : n ≤ 1 := Nat.le_of_succ_le_succ n_def
-      obtain n_eq_1|n_eq_0 : n = 1 ∨ n < 1 := by exact Nat.eq_or_lt_of_le n_def
+      obtain n_eq_1 | n_eq_0 : n = 1 ∨ n < 1 := by exact Nat.eq_or_lt_of_le n_def
       · simp [n_eq_1, segmentStarts]
       · replace n_eq_0 : n = 0 := by exact Nat.lt_one_iff.mp n_eq_0
         simp [n_eq_0]
@@ -311,9 +318,7 @@ using `findLargestCoveredSegment` to determine the appropriate number of steps.
 @[expose]
 public def segmentOver (limit : ℕ) : Segment := Segment.ofNat (segmentIdOver limit)
 
-/--
-Returns the segment including index `n`.
--/
+/-- Returns the segment including index `n`. -/
 @[expose]
 public def segmentCovering (n : ℕ) : Segment := Segment.ofNat (segmentIdCovering n)
 
@@ -339,19 +344,16 @@ then applying the characterization of `segmentIdOver` via `Nat.find` and
 monotonicity of `segmentStarts`.
 -/
 public theorem segmentIdOver_at_envelope (n : ℕ) : segmentIdOver (2 ^ (n + 1) - 2) = 2 ^ n + 1 := by
-  have hpow : (2 : ℕ) ^ n = 2 ^ ((2 ^ n).size - 1) := by
-    rw [size_of_pow2_eq_self_add_one]; simp
+  have hpow : (2 : ℕ) ^ n = 2 ^ ((2 ^ n).size - 1) := by rw [size_of_pow2_eq_self_add_one]; simp
   have hsum : ∑ i ∈ range (2 ^ n), (Nat.trailingZeros (i + 1) + 1) = 2 ^ (n + 1) - 1 := by
     simpa [pow_succ, mul_comm] using (sum_of_trailingZeros_prop (2 ^ n) hpow)
-  have hstart : segmentStarts (2 ^ n + 1) = 2 ^ (n + 1) - 1 := by
-    simp [segmentStarts, hsum]
+  have hstart : segmentStarts (2 ^ n + 1) = 2 ^ (n + 1) - 1 := by simp [segmentStarts, hsum]
   simp [segmentIdOver]
-  refine
-    (Nat.find_eq_iff
-          (Eq.ndrec (motive := fun {p} ↦ ∀ [DecidablePred p], ∃ n, p n)
-            (fun [DecidablePred fun i ↦ segmentStarts i > 2 ^ (n + 1) - 2] ↦
-              segmentStarts_is_infinite (2 ^ (n + 1) - 2))
-            (funext fun i ↦ by exact Eq.propIntro (fun a ↦ a) fun a ↦ a))).mpr ?_
+  refine (Nat.find_eq_iff (Eq.ndrec
+    (motive := fun {p} ↦ ∀ [DecidablePred p], ∃ n, p n)
+    (fun [DecidablePred fun i ↦ segmentStarts i > 2 ^ (n + 1) - 2] ↦
+      segmentStarts_is_infinite (2 ^ (n + 1) - 2))
+    (funext fun i ↦ by exact Eq.propIntro (fun a ↦ a) fun a ↦ a))).mpr ?_
   constructor
   · simp [hstart]
     refine Nat.sub_succ_lt_self (2 ^ (n + 1)) 1 ?_
@@ -362,8 +364,7 @@ public theorem segmentIdOver_at_envelope (n : ℕ) : segmentIdOver (2 ^ (n + 1) 
     have hinc : segmentStarts (2 ^ n) < segmentStarts (2 ^ n + 1) := by
       exact segmentStarts_is_increasing' (Nat.two_pow_pos n) (lt_add_one (2 ^ n))
     have hle : segmentStarts (2 ^ n) ≤ 2 ^ (n + 1) - 2 := by
-      have hlt : segmentStarts (2 ^ n) < 2 ^ (n + 1) - 1 := by
-        simpa [hstart] using hinc
+      have hlt : segmentStarts (2 ^ n) < 2 ^ (n + 1) - 1 := by simpa [hstart] using hinc
       exact Nat.le_pred_of_lt hlt
     exact Nat.not_lt_of_ge (Nat.le_trans hmono hle)
 
@@ -372,8 +373,9 @@ public theorem segmentIdOver_at_envelope (n : ℕ) : segmentIdOver (2 ^ (n + 1) 
 public def lubyViaSegment (n : ℕ) := 2 ^ (n - (Segment.ofNat (segmentIdCovering n)).start)
 
 /-- Equation lemma for `lubyViaSegment`, usable from downstream modules. -/
-public theorem lubyViaSegment_def (n : ℕ) :
-    lubyViaSegment n = 2 ^ (n - (Segment.ofNat (segmentIdCovering n)).start) := rfl
+public theorem lubyViaSegment_def (n : ℕ)
+    : lubyViaSegment n = 2 ^ (n - (Segment.ofNat (segmentIdCovering n)).start) :=
+  rfl
 
 -- #eval (segmentIdCovering 0)
 -- #eval (segmentIdCovering 1)
@@ -385,11 +387,10 @@ public theorem lubyViaSegment_def (n : ℕ) :
 -- #eval (segmentIdCovering 7)
 -- #eval (segmentIdCovering 8)
 
-
 /-- The Luby value of index 0 is 1. -/
 public theorem lubyViaSegment_zero_eq_one : lubyViaSegment 0 = 1 := by
   have h_id : segmentIdOver 0 = 2 := by simp [segmentIdOver_0]
   simp only [lubyViaSegment, segmentIdCovering, h_id]
-  simp [ofNat, ←next_as_add]
+  simp [ofNat, ← next_as_add]
 
 end Segment
